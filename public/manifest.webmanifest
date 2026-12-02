@@ -1,0 +1,17 @@
+{
+  "name": "Hengliyuan OEM Configurator",
+  "short_name": "Private-label pack & MOQ planner",
+  "description": "Configure stick packs, jars, and pouches for private-label sweetener projects, calculate filling-loss gross powder demand, review 300 kg/carton MOQ readiness, and hand off to Carton Packing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#063b33",
+  "icons": [
+    {
+      "src": "./assets/team-cover-en.png",
+      "sizes": "1280x640",
+      "type": "image/png"
+    }
+  ]
+}

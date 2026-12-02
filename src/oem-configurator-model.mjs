@@ -1,3 +1,4 @@
+import { projectTranslator } from "./project-tools-locale.mjs";
 export const oemPath = "/tools/oem-product-configurator/";
 export const oemTitle = "OEM powder product configurator";
 export const oemDescription = "Plan powder sweetener packaging quantities and prepare an OEM project brief. Compare pack formats, calculate net product needs, and export your requirements without signing in.";
@@ -88,22 +89,98 @@ export function oemOpenItems(data = {}) {
   return items;
 }
 
-export function oemBriefText(data = {}) {
+export function oemBriefText(data = {}, languageCode = "EN") {
+  const tr = projectTranslator(languageCode);
   const plan = calculateOemPlan(data);
   if (plan.invalid || !text(data.market) || !text(data.application) || !["development", "customer", "reference", "undecided"].includes(data.formulaRoute)) return null;
-  const lines = ["HENGLIYUAN — CUSTOMER OEM PROJECT BRIEF", "Customer-entered requirements for review. Not a quotation or production approval.", "", `Project: ${text(data.projectName) || "Not named"}`, `Market: ${text(data.market)}`, `Application: ${text(data.application)}`];
+  const lines = [tr("HENGLIYUAN — CUSTOMER OEM PROJECT BRIEF"), tr("Customer-entered requirements for review. Not a quotation or production approval."), "", tr`Project: ${text(data.projectName) || tr("Not named")}`, tr`Market: ${text(data.market)}`, tr`Application: ${text(data.application)}`];
   for (const page of oemQuestions.pages) for (const q of page.elements) if (q.name !== "packs" && !["projectName", "market", "application"].includes(q.name) && text(data[q.name]) && !(q.name === "reference" && data.formulaRoute !== "reference")) {
-    const choice = q.choices?.find(c => c.value === data[q.name]);
-    lines.push(`${q.title}: ${choice?.text || text(data[q.name])}`);
+    const choice = q.choices?.find(c => typeof c === "string" ? c === data[q.name] : c.value === data[q.name]);
+    lines.push(tr`${tr(q.title)}: ${choice ? tr(typeof choice === "string" ? choice : choice.text) : text(data[q.name])}`);
   }
-  lines.push("", "PACK PLAN");
+  lines.push("", tr("PACK PLAN"));
   for (const row of plan.rows) {
     const input = data.packs[row.index];
-    lines.push(`${row.name} — ${packFormats[row.format] || "Format to confirm"}`, `Net fill: ${specified(input.fillG) ? `${input.fillG} g` : "To confirm"}${row.format === "stick" ? ` per stick; ${specified(input.sticksPerPack) ? input.sticksPerPack : "To confirm"} sticks per retail pack` : packFormats[row.format] ? " per retail pack" : "; pack basis to confirm"}`, `Retail packs requested: ${specified(input.quantity) ? input.quantity : "To confirm"}`, row.ready ? `Retail packs: ${row.retailPacks}; primary packs: ${row.primaryPacks}; net product: ${formatOemQuantity(row.netKg)} kg` : "Primary-pack quantity and net product: to confirm", row.cartons === null ? "Cartons: to be confirmed" : `Shipping cartons: ${row.cartons}; final carton: ${row.finalCartonPacks} retail packs`);
-    for (const [key, label] of [["packagingSource", "Packaging supply"], ["materialNotes", "Material/closure/dimensions"], ["decoration", "Printing/labels"]]) lines.push(`${label}: ${text(input[key]) || "To be confirmed"}`);
+    lines.push(tr`${text(input.name) || tr(row.name)} — ${tr(packFormats[row.format] || "Format to confirm")}`, tr`Net fill: ${specified(input.fillG) ? tr`${input.fillG} g` : tr("To confirm")}${row.format === "stick" ? tr` per stick; ${specified(input.sticksPerPack) ? input.sticksPerPack : tr("To confirm")} sticks per retail pack` : packFormats[row.format] ? tr(" per retail pack") : tr("; pack basis to confirm")}`, tr`Retail packs requested: ${specified(input.quantity) ? input.quantity : tr("To confirm")}`, row.ready ? tr`Retail packs: ${row.retailPacks}; primary packs: ${row.primaryPacks}; net product: ${formatOemQuantity(row.netKg)} kg` : tr("Primary-pack quantity and net product: to confirm"), row.cartons === null ? tr("Cartons: to be confirmed") : tr`Shipping cartons: ${row.cartons}; final carton: ${row.finalCartonPacks} retail packs`);
+    for (const [key, label] of [["packagingSource", tr("Packaging supply")], ["materialNotes", tr("Material/closure/dimensions")], ["decoration", tr("Printing/labels")]]) lines.push(tr`${tr(label)}: ${text(input[key]) ? key === "materialNotes" ? text(input[key]) : tr(text(input[key])) : tr("To be confirmed")}`);
     lines.push("");
   }
-  if (!plan.rows.length) lines.push("Pack format, net fill and quantity: to confirm");
-  lines.push(`Total net product: ${plan.ready ? formatOemQuantity(plan.netKg) + " kg" : "To confirm"}`, "Net content only. No production loss, fill overage or packaging allowance has been added. Each size is packed separately; mixed cartons need review.", "", "TO CONFIRM", ...oemOpenItems(data).map(item => `- ${item}`), "", "This brief stays in your browser unless you choose to copy, download, print or send it. Refreshing the page clears entries.");
+  if (!plan.rows.length) lines.push(tr("Pack format, net fill and quantity: to confirm"));
+  lines.push(tr`Total net product: ${plan.ready ? formatOemQuantity(plan.netKg) + " kg" : tr("To confirm")}`, tr("Net content only. No production loss, fill overage or packaging allowance has been added. Each size is packed separately; mixed cartons need review."), "", tr("TO CONFIRM"), ...oemOpenItems(data).map(item => tr`- ${tr(item)}`), "", tr("This brief stays in your browser unless you choose to copy, download, print or send it. Refreshing the page clears entries."));
   return lines.join("\n");
+}
+
+export const OEM_PACK_PRESETS = [
+  {
+    id: "stick-5g-30-box",
+    label: "5 g × 30 Stick Box (2,000 boxes)",
+    labelZh: "5 g × 30 条装盒（2,000 盒）",
+    labelJa: "5 g × 30本 スティック箱（2,000箱）",
+    dims: { length: 102, width: 78, height: 125, gross: 0.19 },
+    data: {
+      projectName: "Private-Label Stick Box 5g x 30",
+      market: "USA",
+      application: "Single-serve coffee & tea tabletop sweetener",
+      formulaRoute: "development",
+      packs: [{
+        name: "5g x 30 Stick Box",
+        format: "stick",
+        fillG: "5",
+        sticksPerPack: "30",
+        quantity: "2000",
+        unitsPerCarton: "24",
+        packagingSource: "Please propose packaging options",
+        materialNotes: "Approx. box 102 x 78 x 125 mm; moisture-barrier PET/AL/PE film sticks",
+        decoration: "Printed packaging",
+      }],
+    },
+  },
+  {
+    id: "pouch-454g-1lb",
+    label: "454 g Stand-Up Pouch (1,000 pouches)",
+    labelZh: "454 g 站立拉链袋（1,000 袋）",
+    labelJa: "454 g スタンドパウチ（1,000袋）",
+    dims: { length: 130, width: 95, height: 230, gross: 0.48 },
+    data: {
+      projectName: "1 lb Stand-Up Resealable Pouch",
+      market: "North America / Amazon",
+      application: "1:1 Baking & tabletop monk fruit blend",
+      formulaRoute: "development",
+      packs: [{
+        name: "454g Stand-Up Pouch",
+        format: "pouch",
+        fillG: "454",
+        quantity: "1000",
+        unitsPerCarton: "12",
+        packagingSource: "Please propose packaging options",
+        materialNotes: "Approx. pouch 130 x 95 x 230 mm; matte zip-lock gusset pouch",
+        decoration: "Printed packaging",
+      }],
+    },
+  },
+];
+
+export function calculateOemExtended(plan, options = {}) {
+  if (!plan?.ready) return null;
+  const lossPct = Number(options.lossPercent ?? 2);
+  const moqKg = Number(options.moqKg ?? 300);
+  const unitPackCost = options.unitPackCost !== undefined && options.unitPackCost !== "" ? Number(options.unitPackCost) : null;
+  const fillingCostPerPack = options.fillingCostPerPack !== undefined && options.fillingCostPerPack !== "" ? Number(options.fillingCostPerPack) : null;
+  const yieldRate = Number.isFinite(lossPct) && lossPct >= 0 && lossPct < 100 ? 1 - lossPct / 100 : 1;
+  const grossPowderKg = plan.netKg / yieldRate;
+  const meetsMoq = grossPowderKg >= moqKg;
+  const moqGapKg = Math.max(0, moqKg - grossPowderKg);
+  const packagingBudget = unitPackCost !== null && Number.isFinite(unitPackCost) && unitPackCost >= 0 ? plan.retailPacks * unitPackCost : null;
+  const fillingBudget = fillingCostPerPack !== null && Number.isFinite(fillingCostPerPack) && fillingCostPerPack >= 0 ? plan.retailPacks * fillingCostPerPack : null;
+  const totalConversionBudget = packagingBudget !== null || fillingBudget !== null ? (packagingBudget ?? 0) + (fillingBudget ?? 0) : null;
+  return {
+    lossPercent: Number.isFinite(lossPct) ? lossPct : 0,
+    grossPowderKg,
+    moqKg,
+    meetsMoq,
+    moqGapKg,
+    packagingBudget,
+    fillingBudget,
+    totalConversionBudget,
+  };
 }

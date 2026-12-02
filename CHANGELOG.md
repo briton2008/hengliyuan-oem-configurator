@@ -1,13 +1,13 @@
 # Changelog
 
-## v0.1.1 — 2026-10-28
+## [2.0.0] - 2026-12-02
 
-- Replace the simple cover with an English-only Monk Fruit Doctor team illustration.
-- Use the primary Ubuntu package mirror for CI browser dependencies after repeated slow regional mirror downloads.
-- Make the README cover and company website links clickable while preserving local worksheet state.
+## Highlights
 
-## v0.1.0 — 2026-10-27
+- Fast-start OEM presets (30×5g Stick Box, 250g Retail Jar, 454g/1 lb Kraft Pouch, 25 kg Bulk Bag).
+- Calculates net product kg, filling-loss adjusted gross powder, optional packaging/filling unit budget estimate, and 300 kg reference MOQ readiness.
+- One-click handoff to Carton Packing Planner, JSON/CSV brief export, and A4 company-template brief PDF.
+- Unified Hengliyuan v2.0 design system, mobile sticky result summary bar, JSON/CSV local project persistence, and cross-tool workflow handoffs.
+- Upgraded standalone shell with 7-tool suite switcher, EN / 中文 toggle, interactive inquiry summary dialog, and offline PWA support (`manifest.webmanifest` + `sw.js`).
+- Verified locally with unit tests, release security/provenance gate, production Vite build, and headless Chromium QA across desktop (1440px) and mobile (390px).
 
-- Extracted oem powder project planning as an independent project.
-- Preserved customer-entered inputs, calculation limits and company-template PDF.
-- Added Pages subdirectory handling, documentation, community files and release checks.
